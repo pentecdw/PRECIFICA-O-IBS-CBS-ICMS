@@ -77,7 +77,7 @@
               <p id="icms-error" class="field-error" hidden></p>
             </div>
             <div class="field"><label for="cbs">CBS</label>
-              <div class="input-wrap"><input id="cbs" type="text" inputmode="decimal" value="8,8"
+              <div class="input-wrap"><input id="cbs" type="text" inputmode="decimal" value="10,40"
                   aria-describedby="cbs-error"><span>%</span></div>
               <p id="cbs-error" class="field-error" hidden></p>
             </div>
@@ -88,8 +88,8 @@
             </div>
           </div>
           <div class="field"><label for="financial">Taxa financeira do split payment</label>
-            <div class="input-wrap"><input id="financial" type="text" inputmode="decimal" value="1" aria-describedby="financial-help financial-error"><span>%</span></div>
-            <p id="financial-help" class="help">Padrão interno: 1% sobre o custo líquido. Referência: boleto mínimo de R$ 200,00, emissão de R$ 1,58 + transação de R$ 0,39 = R$ 1,97 por boleto. Isso equivale a 0,985% do boleto mínimo; como a base aqui é o custo, a cobertura efetiva depende da relação custo/venda e da quantidade de boletos. Use 0 se já estiver embutido no ganho.</p>
+            <div class="input-wrap"><input id="financial" type="text" inputmode="decimal" value="0" aria-describedby="financial-help financial-error"><span>%</span></div>
+            <p id="financial-help" class="help">Sugestão de 1% sobre o custo líquido. No momento está zerado, apenas sugestão</p>
             <p id="financial-error" class="field-error" hidden></p>
           </div>
           <div class="field margin-field"><label id="margin-label" for="margin">Ganho desejado sobre o custo</label>
