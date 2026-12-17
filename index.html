@@ -14,8 +14,8 @@
   <link rel="alternate icon" type="image/png" href="assets/apolo-site.png">
   <link rel="apple-touch-icon" href="assets/apolo-site.png">
   <link rel="stylesheet" href="styles.css?v=marcas-1">
-  <script src="calculator.js?v=analise-5" defer></script>
-  <script src="app.js?v=margens-6" defer></script>
+  <script src="calculator.js?v=markup-margem-embalagem-20261217" defer></script>
+  <script src="app.js?v=markup-margem-embalagem-20261217" defer></script>
 </head>
 
 <body>
@@ -62,6 +62,12 @@
               use o custo líquido informado.</p>
             <p id="amount-error" class="field-error" hidden></p>
           </div>
+          <div class="field"><label for="packaging">Custo de embalagem por unidade</label>
+            <div class="input-wrap"><span>R$</span><input id="packaging" name="packaging" type="text" inputmode="decimal"
+                value="0,40" autocomplete="off" aria-describedby="packaging-help packaging-error"></div>
+            <p id="packaging-help" class="help">Informe 0 para calcular sem embalagem.</p>
+            <p id="packaging-error" class="field-error" hidden></p>
+          </div>
           <div id="price-field" class="field" hidden><label for="price">Preço de venda final</label>
             <div class="input-wrap"><span>R$</span><input id="price" name="price" type="text" inputmode="decimal"
                 value="1,00" autocomplete="off" aria-describedby="price-error"></div>
@@ -92,7 +98,14 @@
             <p id="financial-help" class="help">Sugestão de 1% sobre o custo líquido. No momento está zerado, apenas sugestão</p>
             <p id="financial-error" class="field-error" hidden></p>
           </div>
-          <div class="field margin-field"><label id="margin-label" for="margin">Ganho desejado sobre o custo</label>
+          <div class="field"><label for="pricing-method">Forma de precificar</label>
+            <select id="pricing-method" aria-describedby="pricing-method-error">
+              <option value="markup">Markup sobre o custo</option>
+              <option value="margin">Margem sobre a venda</option>
+            </select>
+            <p id="pricing-method-error" class="field-error" hidden></p>
+          </div>
+          <div class="field margin-field"><label id="margin-label" for="margin">Markup desejado sobre o custo</label>
             <div class="input-wrap"><input id="margin" type="text" inputmode="decimal" value="30"
                 aria-describedby="margin-help margin-error"><span>%</span></div>
             <p id="margin-help" class="help">Sobra após os tributos, o custo e a taxa financeira, dividida pelo custo líquido. Esse ganho cobre despesas, comissão e resultado. Ex.: ganho de 30% equivale a um índice de 1,30.</p>
@@ -112,24 +125,24 @@
           <div class="price-card">
             <div class="price-card-heading"><span id="result-title">Preço de venda sugerido</span><span
                 class="card-symbol" aria-hidden="true">R$</span></div>
-            <div id="price-result" class="price-result">R$ 1,61</div>
+            <div id="price-result" class="price-result">R$ 2,46</div>
             <div class="price-card-footer"><span id="price-caption">Preço com ICMS, CBS e IBS</span><span
                 id="mode-caption">A partir do custo</span></div>
           </div>
           <div class="metrics">
-            <div class="metric"><span id="profit-label">Sobra após custo e tributos</span><strong id="profit-result">R$
-                0,20</strong><small id="cost-caption">Custo líquido: R$ 1,00</small></div>
-            <div class="metric margin-metric"><span>Índice sobre o custo</span><strong
-                id="margin-result">1,2000</strong><small id="target-status">Meta sobre o custo de 20,00% atendida</small><small id="cost-margin-result">Margem sobre o custo: 20,00%</small><small id="sale-margin-result">Margem sobre a venda: 12,42%</small></div>
+            <div class="metric"><span id="profit-label">Sobra após custo, tributos e financeiro</span><strong id="profit-result">R$
+                0,43</strong><small id="cost-caption">Custo com embalagem: R$ 1,40</small></div>
+            <div class="metric margin-metric"><span id="result-method-label">Índice sobre o custo</span><strong
+                id="margin-result">1,3071</strong><small id="target-status">Meta sobre o custo de 30,00% atendida</small><small id="cost-margin-result">Markup sobre o custo: 30,71%</small><small id="sale-margin-result">Margem sobre a venda: 17,48%</small></div>
           </div>
           <div class="composition-heading">
-            <h2>Destino do preço de venda</h2><span id="burden-result">24,70% em tributos</span>
+            <h2>Destino do preço de venda</h2><span id="burden-result">25,61% em tributos</span>
           </div>
           <div class="composition-bar" role="img" id="composition-bar" aria-label="Composição do preço"><span
               id="cost-bar" class="segment cost"></span><span id="tax-bar" class="segment tax"></span><span id="financial-bar" class="segment financial"></span><span
               id="profit-bar" class="segment profit"></span></div>
           <p id="loss-note" hidden></p>
-          <div class="composition-legend"><span><i class="cost"></i>Custo <b id="cost-share"></b></span><span><i
+          <div class="composition-legend"><span><i class="cost"></i>Custo e embalagem <b id="cost-share"></b></span><span><i
                 class="tax"></i>Tributos <b id="tax-share"></b></span><span><i class="financial"></i>Financeiro <b id="financial-share"></b></span><span><i class="profit"></i>Sobra <b
                 id="profit-share"></b></span></div>
           <div class="detail-heading">
@@ -173,11 +186,12 @@
               </tfoot>
             </table>
           </div>
+          <div class="reconciliation"><span>Embalagem por unidade</span><strong id="packaging-result"></strong></div>
           <div class="reconciliation"><span>Custo financeiro estimado do split payment</span><strong id="financial-result"></strong></div>
           <div class="reconciliation"><span>Receita após os três tributos</span><strong id="net-result"></strong></div>
-          <div id="base-cost-note" class="base-cost-note" hidden><span>Custo líquido máximo para a meta</span><strong
+          <div id="base-cost-note" class="base-cost-note" hidden><span>Custo líquido máximo do produto</span><strong
               id="max-cost-result"></strong>
-            <p>Na entrada por base, este é o limite de custo para atingir o ganho sobre o custo informado. A sobra pressupõe este
+            <p>Na entrada por base, este é o limite de custo para atingir a meta escolhida. A sobra pressupõe este
               custo.</p>
           </div>
           <p class="round-note" id="round-note"></p>
@@ -209,8 +223,12 @@
                 <dd>Base CBS/IBS × respectiva alíquota</dd>
               </div>
               <div>
-                <dt>Preço pelo custo</dt>
-                <dd>(Custo × (1 + ganho) + financeiro) ÷ [(1 − ICMS) ÷ (1 + CBS + IBS)]</dd>
+                <dt>Preço pelo custo com markup</dt>
+                <dd>[(Custo líquido + embalagem) × (1 + ganho) + financeiro] ÷ [(1 − ICMS) ÷ (1 + CBS + IBS)]</dd>
+              </div>
+              <div>
+                <dt>Preço pelo custo com margem sobre a venda</dt>
+                <dd>(Custo líquido + embalagem + financeiro) ÷ {[(1 − ICMS) ÷ (1 + CBS + IBS)] − margem}</dd>
               </div>
               <div>
                 <dt>Preço pela base</dt>
@@ -218,15 +236,15 @@
               </div>
               <div>
                 <dt>Sobra</dt>
-                <dd>Preço − ICMS − CBS − IBS − custo líquido − financeiro</dd>
+                <dd>Preço − ICMS − CBS − IBS − custo líquido − embalagem − financeiro</dd>
               </div>
               <div>
                 <dt>Ganho sobre o custo (%)</dt>
-                <dd>Sobra ÷ custo líquido × 100 (não definido para custo zero)</dd>
+                <dd>Sobra ÷ (custo líquido + embalagem) × 100</dd>
               </div>
               <div>
                 <dt>Custo máximo para a meta</dt>
-                <dd>Receita após tributos ÷ (1 + ganho + taxa financeira), com ajuste para baixo a centavos</dd>
+                <dd>Maior custo líquido em centavos que, somado à embalagem e ao financeiro, permite atingir a meta escolhida.</dd>
               </div>
               <div>
                 <dt>Margem sobre a venda (%)</dt>
@@ -251,7 +269,7 @@
               bases.</p>
             <p><strong>Em 2026:</strong> as alíquotas de teste são CBS 0,9% e IBS 0,1%, com dispensa de recolhimento
               para quem cumpre as obrigações acessórias. A orientação paulista exclui CBS/IBS da base do ICMS nesse ano.
-              Por isso, CBS 8,8% é uma premissa editável de planejamento; esta ferramenta não reproduz a apuração fiscal
+              A CBS de 10,40% é uma premissa editável de planejamento; esta ferramenta não reproduz a apuração fiscal
               completa de 2026.</p>
             <p>Referências conferidas em 30/09/2026: <a
                 href="https://www2.camara.leg.br/legin/fed/leicom/2025/leicomplementar-214-16-janeiro-2025-796905-normaatualizada-pl.html"
@@ -262,7 +280,7 @@
         </details>
       </div>
     </section>
-    <aside class="planning-note"><strong>Cenário, não alíquota vigente de 2026.</strong><span>O padrão 18% / 8,8% / 0,1%
+    <aside class="planning-note"><strong>Cenário, não alíquota vigente de 2026.</strong><span>O padrão 18% / 10,40% / 0,1%
         segue a simulação Apolo. Consulte as premissas antes de aplicar ao cadastro fiscal.</span></aside>
   </main>
   <footer class="branded-footer">

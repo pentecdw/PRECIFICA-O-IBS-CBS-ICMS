@@ -6,7 +6,8 @@ Os cálculos são executados diretamente no navegador, com atualização dos res
 
 ## Funcionalidades
 
-- Formação do preço de venda a partir do custo líquido e da margem desejada.
+- Formação do preço por markup sobre o custo ou margem sobre a venda, com alternância na interface.
+- Custo de embalagem por unidade em reais, editável e com padrão de R$ 0,40.
 - Formação do preço a partir de uma base sem tributos.
 - Análise da margem de uma venda com preço informado.
 - Edição das alíquotas de ICMS, CBS e IBS.
@@ -14,7 +15,7 @@ Os cálculos são executados diretamente no navegador, com atualização dos res
 - Visualização da composição do preço entre custo, tributos e sobra.
 - Comparação da margem resultante com a meta informada.
 - Indicação de vendas com prejuízo.
-- Restauração dos valores padrão: custo R$ 1,00, ICMS 18%, CBS 8,8%, IBS 0,1%, financeiro 1% e ganho editável de 20%.
+- Restauração dos valores padrão de R$ 1,00 de custo líquido, R$ 0,40 de embalagem, ICMS de 18%, CBS de 10,40%, IBS de 0,1%, financeiro de 0% e markup de 30%.
 - Memória de cálculo com fórmulas e critérios de arredondamento.
 
 ## Tecnologias
@@ -46,7 +47,7 @@ Não é necessário configurar banco de dados ou servidor para executar os cálc
 
 1. Selecione **Formar preço**.
 2. Escolha **Custo líquido do produto** como ponto de partida.
-3. Informe o custo líquido, as alíquotas e a margem desejada.
+3. Escolha a forma de precificar e confira o custo líquido, a embalagem, as alíquotas e o percentual desejado. Informe 0 no campo de embalagem para simular sem esse custo.
 4. Consulte o preço sugerido e sua composição.
 
 O custo informado deve considerar os créditos recuperáveis já descontados. A aplicação não calcula esses créditos.
@@ -74,12 +75,13 @@ Nas fórmulas abaixo:
 | Símbolo | Significado |
 |---|---|
 | `P` | Preço final de venda |
-| `C` | Custo líquido |
+| `C` | Custo líquido do produto |
+| `E` | Custo da embalagem por unidade |
 | `B` | Base sem os três tributos |
 | `i` | Alíquota de ICMS |
 | `c` | Alíquota de CBS |
 | `b` | Alíquota de IBS |
-| `m` | Ganho desejado sobre o custo |
+| `m` | Percentual desejado na base escolhida (markup ou margem) |
 
 As alíquotas e a margem são expressas em formato decimal: **18% = 0,18**.
 
@@ -94,11 +96,13 @@ IBS = Base CBS/IBS × b
 
 Financeiro = C × taxa financeira, arredondado a centavos
 
-Preço pelo custo = [C × (1 + m) + Financeiro] ÷ [(1 − i) ÷ (1 + c + b)]
+Preço com markup = [(C + E) × (1 + m) + Financeiro] ÷ [(1 − i) ÷ (1 + c + b)]
+
+Preço com margem sobre venda = (C + E + Financeiro) ÷ {[(1 − i) ÷ (1 + c + b)] − m}
 
 Preço pela base = B × (1 + c + b) ÷ (1 − i)
 
-Sobra = P − ICMS − CBS − IBS − C − Financeiro
+Sobra = P − ICMS − CBS − IBS − C − E − Financeiro
 
 Margem resultante (%) = (Sobra ÷ P) × 100
 ```
@@ -130,13 +134,13 @@ A indicação visual de **“Acesso privado”** não implementa autenticação.
 
 ## Taxa financeira do split payment
 
-Taxa total por operação sobre o custo líquido, de 0% a 100%, padrão 1%. Não é tributo nem tarifa obrigatória do split payment. Informe o efeito financeiro estimado para os prazos de estoque, pagamento e recebimento. Se já estiver incluído no ganho, mantenha zero para não duplicar. O simulador não apura a segregação bancária nem créditos disponíveis.
+Taxa total por operação sobre o custo líquido, de 0% a 100%. O padrão atual da interface é 0%; chamadas da API que omitem financial mantêm 1% por compatibilidade. Não é tributo nem tarifa obrigatória do split payment. Informe o efeito financeiro estimado para os prazos de estoque, pagamento e recebimento. Se já estiver incluído no ganho, mantenha zero para não duplicar. O simulador não apura a segregação bancária nem créditos disponíveis.
 
 O ganho e o índice sobre custo são apresentados após descontar o financeiro. A composição separa custo, tributos, financeiro e sobra. Na entrada por base, o custo máximo é ajustado a centavos para preservar o ganho após o financeiro arredondado.
 
 ## Análise comercial
 
-Não há exemplos práticos nem módulo de piso promocional. O gestor informa o ganho desejado sobre o custo e avalia o resultado; não é imposto um mínimo operacional. O ganho inicial de 20% é editável e pode ser reduzido a zero. A decisão sobre a cobertura das despesas cabe ao gestor.
+Não há exemplos práticos nem módulo de piso promocional. O gestor informa o ganho desejado sobre o custo e avalia o resultado; não é imposto um mínimo operacional. O markup inicial de 30% é editável e pode ser reduzido a zero. A margem sobre a venda deve ficar abaixo de 100% e ser compatível com os tributos para formar um preço. A decisão sobre a cobertura das despesas cabe ao gestor.
 
 ## Entrada de valores
 
@@ -146,4 +150,29 @@ Nos campos monetários, `1.000` significa mil reais e `1.000,00` também. Use v�
 
 Execute `node --test calculator.test.js` para conferir valores padrão, ganho, custo financeiro, análise inversa e arredondamento.
 
-Premissa financeira informada pela empresa: boleto mínimo de R$ 200,00; emissão R$ 1,58 + transação do split payment R$ 0,39 = R$ 1,97 (referência arredondada de R$ 2,00). R$ 1,97 / R$ 200,00 = 0,985% do valor do boleto. O padrão de 1% é aplicado sobre o custo líquido neste simulador, ao restaurar padrão e quando a API omite financial. Não equivale a 1% da venda: a cobertura depende da relação entre custo, venda e número de boletos. A tarifa não é somada outra vez ao percentual.
+Premissa financeira informada pela empresa: boleto mínimo de R$ 200,00; emissão R$ 1,58 + transação do split payment R$ 0,39 = R$ 1,97 (referência arredondada de R$ 2,00). R$ 1,97 / R$ 200,00 = 0,985% do valor do boleto. Quando informado, o percentual é aplicado sobre o custo líquido. A interface atual inicia/restaura 0%; a API mantém 1% quando financial é omitido. Não equivale a 1% da venda: a cobertura depende da relação entre custo, venda e número de boletos. A tarifa não é somada outra vez ao percentual.
+
+## Alternância de precificação
+
+O campo Forma de precificar alterna entre markup sobre custo e margem sobre venda.
+Em ambos, a sobra desconta o custo líquido, a embalagem, o ICMS, a CBS, o IBS e o financeiro.
+Com custo de R$ 100, embalagem de R$ 0,40 e meta de 20%, sem tributos nem financeiro, o
+markup gera R$ 120,48 e a margem sobre a venda gera R$ 125,50. A taxa financeira incide
+sobre o custo líquido do produto. O markup usa a soma do custo líquido e da embalagem.
+
+Na entrada por base, o preço fica fixo e a modalidade escolhida determina o custo
+máximo. Na análise inversa, o preço informado é conservado e a meta é comparada
+com a base escolhida. Os dois percentuais realizados permanecem disponíveis.
+A seleção não muda alíquotas nem os demais valores digitados.
+
+A margem sobre venda é validada abaixo de 100%. Na formação por custo, a parcela
+retida após tributos precisa superar a margem desejada; caso contrário não existe
+preço positivo para a meta. Arredondamentos monetários continuam em centavos e o
+preço é conferido após arredondar cada tributo. O custo máximo considera a embalagem
+e o financeiro arredondados ao centavo.
+
+A API aceita `pricingMethod: 'markup' | 'margin'`. Quando omitido, mantém markup,
+preservando as chamadas existentes. `margin` continua sendo o campo numérico da
+meta. `targetActual` e `targetMet` usam a modalidade escolhida. A API recebe o
+custo de embalagem em reais pelo campo opcional `packaging`. O padrão de R$ 0,40
+vale para a interface. Chamadas à API sem esse campo calculam com R$ 0,00.
