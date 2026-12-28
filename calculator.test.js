@@ -63,8 +63,8 @@ function loadInterface() {
 test('interface initializes with one real, resets defaults and allows editing inverse target', () => {
   const elements = loadInterface();
   assert.equal(elements.amount.value, '1,00');
-  assert.equal(elements.packaging.value, '0,40');
-  assert.match(elements['packaging-result'].textContent, /0,40/);
+  assert.equal(elements.packaging.value, '0,00');
+  assert.match(elements['packaging-result'].textContent, /0,00/);
   assert.equal(elements.icms.value, '18');
   assert.equal(elements.cbs.value, '10,40');
   assert.equal(elements.ibs.value, '0,1');
@@ -88,7 +88,7 @@ test('interface initializes with one real, resets defaults and allows editing in
   assert.equal(elements['valid-result'].hidden, false);
   elements['reset'].events.click();
   assert.equal(elements.amount.value, '1,00');
-  assert.equal(elements.packaging.value, '0,40');
+  assert.equal(elements.packaging.value, '0,00');
   assert.equal(elements.financial.value, '0');
   assert.equal(elements.margin.value, '30');
   assert.equal(elements.cbs.value, '10,40');
@@ -99,6 +99,7 @@ test('interface initializes with one real, resets defaults and allows editing in
 test('alternância na interface recalcula preço, rótulos e meta na base correta', () => {
   const e = loadInterface();
   e.amount.value = '100';
+  e.packaging.value = '0,40';
   for (const key of ['icms', 'cbs', 'ibs', 'financial']) e[key].value = '0';
   e.margin.value = '20';
   e['form-panel'].events.input();

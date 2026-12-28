@@ -7,7 +7,7 @@ Os cálculos são executados diretamente no navegador, com atualização dos res
 ## Funcionalidades
 
 - Formação do preço por markup sobre o custo ou margem sobre a venda, com alternância na interface.
-- Custo de embalagem por unidade em reais, editável e com padrão de R$ 0,40.
+- Custo de embalagem por unidade em reais, editável e com padrão de R$ 0,00.
 - Formação do preço a partir de uma base sem tributos.
 - Análise da margem de uma venda com preço informado.
 - Edição das alíquotas de ICMS, CBS e IBS.
@@ -15,7 +15,7 @@ Os cálculos são executados diretamente no navegador, com atualização dos res
 - Visualização da composição do preço entre custo, tributos e sobra.
 - Comparação da margem resultante com a meta informada.
 - Indicação de vendas com prejuízo.
-- Restauração dos valores padrão de R$ 1,00 de custo líquido, R$ 0,40 de embalagem, ICMS de 18%, CBS de 10,40%, IBS de 0,1%, financeiro de 0% e markup de 30%.
+- Restauração dos valores padrão de R$ 1,00 de custo líquido, R$ 0,00 de embalagem, ICMS de 18%, CBS de 10,40%, IBS de 0,1%, financeiro de 0% e markup de 30%.
 - Memória de cálculo com fórmulas e critérios de arredondamento.
 
 ## Tecnologias
@@ -174,5 +174,5 @@ e o financeiro arredondados ao centavo.
 A API aceita `pricingMethod: 'markup' | 'margin'`. Quando omitido, mantém markup,
 preservando as chamadas existentes. `margin` continua sendo o campo numérico da
 meta. `targetActual` e `targetMet` usam a modalidade escolhida. A API recebe o
-custo de embalagem em reais pelo campo opcional `packaging`. O padrão de R$ 0,40
+custo de embalagem em reais pelo campo opcional `packaging`. O padrão de R$ 0,00
 vale para a interface. Chamadas à API sem esse campo calculam com R$ 0,00.
